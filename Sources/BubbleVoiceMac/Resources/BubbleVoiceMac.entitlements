@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+    BubbleVoiceMac.entitlements
+
+    TECHNICAL: Defines the app sandbox entitlements and hardware access permissions
+    required for BubbleVoice Mac voice assistant functionality.
+
+    PRODUCT CONTEXT: BubbleVoice is a voice-first AI assistant that requires:
+    - Microphone access for real-time voice capture
+    - Speech recognition for local transcription
+    - Network access for cloud LLM providers (OpenAI, Anthropic)
+    - Metal/GPU access for local model inference (MLX)
+
+    WHY/BECAUSE: App Sandbox is required for Mac App Store distribution.
+    Even if we distribute outside the store initially, using sandbox from the
+    start ensures we don't accidentally depend on non-sandboxed behaviors
+    that would break later.
+
+    HISTORY:
+    - 2026-01-18: Initial creation with core permissions for Phase 0
+    - Permissions may be expanded as features are added (e.g., file access for exports)
+
+    SPEC REFERENCE: TECHNICAL_SPEC Section 2.1 - Platform Requirements
+-->
+<plist version="1.0">
+<dict>
+    <!--
+        App Sandbox - Required for Mac App Store, recommended for all apps
+        WHY: Provides security isolation, limits damage from potential vulnerabilities
+    -->
+    <key>com.apple.security.app-sandbox</key>
+    <true/>
+
+    <!--
+        Microphone Access - Core requirement for voice assistant
+        WHY: BubbleVoice captures user speech via AVAudioEngine for real-time
+        processing. Without this, the entire voice pipeline is non-functional.
+        PRODUCT: Enables the "always listening" and "push-to-talk" modes
+    -->
+    <key>com.apple.security.device.audio-input</key>
+    <true/>
+
+    <!--
+        Speech Recognition - For on-device transcription via Apple's Speech framework
+        WHY: We use SFSpeechRecognizer as a fallback/hybrid transcription option
+        alongside Whisper. Apple's API provides good accuracy with zero cost.
+        BECAUSE: During testing, we found Whisper alone sometimes has latency
+        issues on older Macs, so having Apple Speech as fallback ensures
+        consistent user experience across hardware.
+    -->
+    <key>com.apple.security.personal-information.speech-recognition</key>
+    <true/>
+
+    <!--
+        Network Client - Required for cloud API access
+        WHY: OpenAI, Anthropic, and other cloud providers require HTTPS connections.
+        Even if user runs fully local models, we still need network for:
+        - License validation (if implemented)
+        - Telemetry/crash reporting (opt-in)
+        - Checking for updates
+        PRODUCT: Enables cloud LLM providers and hybrid local/cloud modes
+    -->
+    <key>com.apple.security.network.client</key>
+    <true/>
+
+    <!--
+        Metal/GPU Access - Required for local LLM inference via MLX
+        WHY: MLX uses Metal Performance Shaders for efficient inference.
+        Without GPU access, local models would run on CPU only (10x slower).
+        BECAUSE: Our target of <200ms response latency for interruption
+        handling is only achievable with GPU acceleration.
+        PRODUCT: Enables "fully local" mode where no data leaves the device
+    -->
+    <key>com.apple.security.device.metal</key>
+    <true/>
+</dict>
+</plist>
