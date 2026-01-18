@@ -9,22 +9,21 @@
   },
   
   "allowedTools": {
-    "comment": "Tools Claude is allowed to use without asking",
+    "comment": "All tools allowed for bypassPermissions mode",
     "always_allow": [
       "read_file",
-      "list_directory", 
-      "search_files",
-      "grep"
-    ],
-    "ask_permission": [
       "write_file",
       "edit_file",
+      "list_directory", 
+      "search_files",
+      "grep",
       "bash",
       "git"
     ],
+    "ask_permission": [],
     "never_allow": [
-      "rm -rf",
-      "sudo",
+      "rm -rf /",
+      "sudo rm",
       "chmod 777"
     ]
   },
