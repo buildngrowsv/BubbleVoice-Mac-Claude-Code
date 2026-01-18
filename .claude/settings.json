@@ -4,7 +4,7 @@
   "created": "2026-01-18",
   
   "permissions": {
-    "mode": "default",
+    "mode": "acceptEdits",
     "comment": "Modes: default (ask permission), acceptEdits (auto-accept file changes), plan (think only), bypassPermissions (full auto - dangerous)"
   },
   
