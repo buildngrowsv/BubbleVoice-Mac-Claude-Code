@@ -1,7 +1,7 @@
 # BubbleVoice Mac - Progress Log
 
 > **Project Start Date:** January 18, 2026
-> **Current Status:** Phase 0 Tasks 0.1-0.6 Complete
+> **Current Status:** Phase 1 Tasks 1.1-1.5 Complete
 
 ---
 
@@ -10,8 +10,8 @@
 | Field | Value |
 |-------|-------|
 | **Current Phase** | Phase 1: Voice Pipeline |
-| **Current Task** | 1.1 AudioEngineManager (in progress) |
-| **Last Updated** | 2026-01-18 13:54 |
+| **Current Task** | Phase 1 Complete - Ready for Phase 2 |
+| **Last Updated** | 2026-01-18 16:11 |
 | **Human Checkpoints Pending** | HC-0 (First Run) upcoming |
 | **Blockers** | None |
 
@@ -22,7 +22,7 @@
 | Phase | Status | Progress |
 |-------|--------|----------|
 | Phase 0: Project Setup | ✅ Complete | 100% |
-| Phase 1: Voice Pipeline | ⏳ Pending | 0% |
+| Phase 1: Voice Pipeline | ✅ Complete | 100% |
 | Phase 2: Conversation Engine | ⏳ Pending | 0% |
 | Phase 3: LLM Integration | ⏳ Pending | 0% |
 | Phase 4: TTS Integration | ⏳ Pending | 0% |
@@ -38,6 +38,72 @@
 ---
 
 ## Session Log
+
+### 2026-01-18 Session 5 - Phase 1 Voice Pipeline Complete
+
+**Completed:**
+- ✅ Fixed SpeechRecognitionService build errors (NSObject inheritance for SFSpeechRecognizerDelegate)
+- ✅ Fixed Swift 6 concurrency issues (@preconcurrency imports, deinit cleanup)
+- ✅ Created Features/Conversation/EditableSpeechInput.swift (370 lines)
+  - SwiftUI view for editable speech transcription
+  - Microphone button with listening state indicator
+  - Send button with validation
+  - Partial/final text styling
+  - Keyboard support (Enter to send)
+- ✅ Created Features/Conversation/WaveformView.swift (360 lines)
+  - Multiple visual styles: bars, wave, dots, minimal
+  - Canvas-based 60fps animation
+  - Audio level visualization (0.0-1.0)
+  - Customizable colors and active state
+- ✅ Task 1.4 AudioPlaybackService merged into AudioEngineManager (already has play/stopPlayback)
+- ✅ Build verification passed (swift build success)
+- ✅ Test verification passed (5/5 tests)
+
+**Key Decisions:**
+- SpeechRecognitionService now inherits from NSObject
+  - Required for SFSpeechRecognizerDelegate conformance
+- Used @preconcurrency import for Speech and AVFoundation
+  - Reason: Framework types don't conform to Sendable yet in Swift 6
+- Removed deinit cleanup code
+  - Reason: Swift 6 strict concurrency prevents accessing @MainActor properties from nonisolated deinit
+  - Safe because weak self in callbacks prevents retain cycles
+- append() method changed from nonisolated to @MainActor
+  - Reason: AVAudioPCMBuffer is not Sendable
+
+**Files Created:**
+- `/Sources/BubbleVoiceMac/Features/Conversation/EditableSpeechInput.swift` - Editable speech input (370 lines)
+- `/Sources/BubbleVoiceMac/Features/Conversation/WaveformView.swift` - Audio visualization (360 lines)
+
+**Files Modified:**
+- `/Sources/BubbleVoiceMac/Core/Speech/SpeechRecognitionService.swift` - Fixed build errors
+
+**Phase 1 Summary:**
+| Task | Status | File |
+|------|--------|------|
+| 1.1 AudioEngineManager | ✅ Complete | Core/Audio/AudioEngineManager.swift (790 lines) |
+| 1.2 SpeechRecognitionService | ✅ Complete | Core/Speech/SpeechRecognitionService.swift (1100 lines) |
+| 1.3 EditableSpeechInput | ✅ Complete | Features/Conversation/EditableSpeechInput.swift (370 lines) |
+| 1.4 AudioPlaybackService | ✅ Merged | Already in AudioEngineManager |
+| 1.5 WaveformView | ✅ Complete | Features/Conversation/WaveformView.swift (360 lines) |
+
+**Next Session Should:**
+1. Phase 2.1: Create TimerManager (three-timer system: 0.5s/1.5s/2.0s)
+2. Phase 2.2: Create TurnDetector
+3. Phase 2.3: Create InterruptionHandler
+4. Phase 2.4: Create ConversationState machine
+5. Phase 2.5: Create ConversationOrchestrator
+
+**Build Status:**
+- swift build: ✅ SUCCESS (1.54s)
+- swift test: ✅ SUCCESS (5 tests passed)
+
+**Notes:**
+- Phase 1 Voice Pipeline is feature-complete
+- Ready to begin Phase 2 Conversation Engine
+- All components have comprehensive comments following project guidelines
+- Total code written: ~2620 lines across 4 major files
+
+---
 
 ### 2026-01-18 Session 4 - Phase 1.1 AudioEngineManager Complete + Sweet Spot Experiments Added
 
