@@ -1,0 +1,54 @@
+# Swift Package Manager
+.build/
+.swiftpm/
+*.xcodeproj
+*.xcworkspace
+DerivedData/
+*.resolved
+
+# macOS
+.DS_Store
+*.swp
+*.swo
+*~
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Build artifacts
+build/
+Packages/
+*.o
+*.a
+*.dylib
+
+# Logs
+*.log
+logs/*.log
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# IDE
+.vscode/
+.idea/
+
+# Claude Code temporary files
+.claude/cache/
+.claude/temp/
+claude-orchestration/logs/*.log
+claude-orchestration/status/*.status
+
+# Testing
+.coverage
+*.profraw
+*.profdata

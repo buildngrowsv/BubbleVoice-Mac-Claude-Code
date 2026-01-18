@@ -63,12 +63,7 @@
     ]
   },
   
-  "model": {
-    "default": "sonnet",
-    "for_planning": "opus",
-    "for_simple_tasks": "haiku",
-    "comment": "Use opus for architecture decisions, sonnet for implementation, haiku for simple edits"
-  },
+  "model": "sonnet",
   
   "loops": {
     "max_iterations": 10,
