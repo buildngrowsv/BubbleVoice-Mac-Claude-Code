@@ -63,7 +63,7 @@
     ]
   },
   
-  "model": "sonnet",
+  "model": "opus",
   
   "loops": {
     "max_iterations": 10,
