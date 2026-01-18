@@ -352,13 +352,9 @@ extension BubbleAgent {
     ///
     /// TECHNICAL: Returns configuration info.
     ///
-    /// - Returns: Dictionary with statistics
-    public func getStatistics() async -> [String: Any] {
-        return [
-            "llmProvider": await llmProvider.name,
-            "targetBubbleCount": targetBubbleCount,
-            "minConfidence": minConfidence,
-            "maxWordsPerBubble": maxWordsPerBubble
-        ]
+    /// - Returns: Statistics string
+    public func getStatistics() async -> String {
+        let providerName = await llmProvider.name
+        return "LLM: \(providerName), Target: \(targetBubbleCount), MinConf: \(minConfidence), MaxWords: \(maxWordsPerBubble)"
     }
 }

@@ -198,13 +198,13 @@ public actor ConversationAgent {
     /// - Parameters:
     ///   - userInput: User's transcribed speech
     ///   - ragContext: Optional RAG chunks
-    ///   - onChunk: Callback for each chunk
+    ///   - onChunk: Callback for each chunk (must be Sendable)
     /// - Returns: Complete response text
     /// - Throws: LLMError if generation fails
     public func generateStreamingResponse(
         userInput: String,
         ragContext: [RAGChunk]? = nil,
-        onChunk: @escaping (String) -> Void
+        onChunk: @escaping @Sendable (String) -> Void
     ) async throws -> String {
         
         Log.app("[ConversationAgent] Generating streaming response")
@@ -321,12 +321,9 @@ extension ConversationAgent {
     ///
     /// TECHNICAL: Returns info about LLM provider and configuration.
     ///
-    /// - Returns: Dictionary with statistics
-    public func getStatistics() async -> [String: Any] {
-        return [
-            "llmProvider": await llmProvider.name,
-            "maxResponseTokens": maxResponseTokens,
-            "maxContextTokens": maxContextTokens
-        ]
+    /// - Returns: Statistics string
+    public func getStatistics() async -> String {
+        let providerName = await llmProvider.name
+        return "LLM: \(providerName), MaxResponse: \(maxResponseTokens), MaxContext: \(maxContextTokens)"
     }
 }
