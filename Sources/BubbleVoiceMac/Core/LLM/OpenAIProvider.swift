@@ -53,11 +53,12 @@ public actor OpenAIProvider: LLMProvider {
     
     /// Default model to use.
     ///
-    /// TECHNICAL: GPT-4o is fastest, GPT-4 is highest quality.
+    /// TECHNICAL: GPT-5.2 is latest flagship (Dec 2025).
+    /// GPT-4o deprecated Feb 16, 2026.
     /// Can be overridden per request.
     ///
-    /// PRODUCT: GPT-4o provides best balance of speed and quality.
-    private let defaultModel = "gpt-4o"
+    /// PRODUCT: GPT-5.2 provides best balance of speed and quality.
+    private let defaultModel = "gpt-5.2"
     
     /// Request timeout (30 seconds).
     ///

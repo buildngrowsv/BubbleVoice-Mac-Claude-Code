@@ -69,6 +69,11 @@ extension LLMProviderType {
         case .anthropic:
             // Claude 3.5 Sonnet latest (Oct 2024 snapshot)
             return "claude-3-5-sonnet-20241022"
+        case .gemini:
+            // Gemini 2.5 Flash-Lite (Jan 2026)
+            // Fastest, most cost-effective: $0.10/1M input, $0.40/1M output
+            // 887 tokens/sec, 1M context window
+            return "gemini-2.5-flash-lite"
         }
     }
     
@@ -85,6 +90,9 @@ extension LLMProviderType {
             return true
         case .anthropic:
             // Claude supports tool_use for structured output
+            return true
+        case .gemini:
+            // Gemini supports responseSchema in generationConfig
             return true
         }
     }
@@ -283,6 +291,8 @@ public actor APIKeyManager {
             return await validateOpenAIKey(key)
         case .anthropic:
             return await validateAnthropicKey(key)
+        case .gemini:
+            return await validateGeminiKey(key)
         }
     }
     
@@ -345,6 +355,27 @@ public actor APIKeyManager {
         }
     }
     
+    /// Validate Gemini API key.
+    private func validateGeminiKey(_ key: String) async -> Bool {
+        // Test with /models endpoint
+        guard let url = URL(string: "https://generativelanguage.googleapis.com/v1/models?key=\(key)") else {
+            return false
+        }
+        
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 10
+        
+        do {
+            let (_, response) = try await URLSession.shared.data(for: request)
+            if let httpResponse = response as? HTTPURLResponse {
+                return httpResponse.statusCode == 200
+            }
+            return false
+        } catch {
+            Log.app("[APIKeyManager] Gemini validation failed: \(error)", level: .error)
+            return false
+        }
+    }
 }
 
 // ============================================================================

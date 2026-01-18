@@ -331,16 +331,21 @@ public enum LLMProviderType: String, CaseIterable, Codable {
     /// **Technical**: Anthropic API (Claude)
     /// Requires API key. Alternative cloud option.
     case anthropic = "anthropic"
-
+    
+    /// **Technical**: Google Gemini API (Gemini 2.5 Flash-Lite)
+    /// Requires API key. Fastest, most cost-effective option.
+    case gemini = "gemini"
+    
     /// **Technical**: Human-readable name for UI display.
     var displayName: String {
         switch self {
         case .local: return "Local (MLX)"
         case .openai: return "OpenAI"
         case .anthropic: return "Anthropic (Claude)"
+        case .gemini: return "Google Gemini"
         }
     }
-
+    
     /// **Technical**: Description for settings UI.
     var description: String {
         switch self {
@@ -350,6 +355,8 @@ public enum LLMProviderType: String, CaseIterable, Codable {
             return "Fast, powerful cloud AI (requires API key)"
         case .anthropic:
             return "Claude AI from Anthropic (requires API key)"
+        case .gemini:
+            return "Fastest, most cost-effective (requires API key)"
         }
     }
 }

@@ -166,10 +166,21 @@ This document provides the latest information on LLM models, structured output c
 
 | Model | Released | Status | Use Case |
 |-------|----------|--------|----------|
-| **gemini-2.0-flash-exp** | Dec 2024 | ✅ Experimental | Latest, fastest |
+| **gemini-2.5-flash-lite** | July 2025 | ✅ **RECOMMENDED** | Fastest, cheapest, best for voice AI |
+| **gemini-2.0-flash-exp** | Dec 2024 | ✅ Experimental | Latest experimental |
 | **gemini-1.5-flash** | May 2024 | ✅ Stable | Fast, efficient |
 | **gemini-1.5-pro** | Feb 2024 | ✅ Stable | High quality |
 | **gemini-1.0-pro** | Dec 2023 | ✅ Available | Legacy |
+
+### Gemini 2.5 Flash-Lite Highlights
+
+- **Speed**: 887 tokens/sec (40% faster than previous)
+- **Cost**: $0.10/1M input tokens, $0.40/1M output tokens
+- **Context**: 1,048,576 tokens (1M+ context window)
+- **Latency**: Optimized for real-time applications
+- **Multimodal**: Text, code, images, audio, video input
+- **Output**: Text only
+- **Knowledge**: January 2025 cutoff
 
 ### Structured Output Support
 
@@ -229,8 +240,9 @@ let openAIModel = "gpt-5.2"
 // Anthropic - Use Claude 3.5 Sonnet (latest)
 let anthropicModel = "claude-3-5-sonnet-20241022"
 
-// Gemini - Use Gemini 2.0 Flash (latest experimental)
-let geminiModel = "gemini-2.0-flash-exp"
+// Gemini - Use Gemini 2.5 Flash-Lite (RECOMMENDED for voice AI)
+// Fastest (887 tokens/sec), cheapest ($0.10/$0.40 per 1M tokens)
+let geminiModel = "gemini-2.5-flash-lite"
 ```
 
 ### Structured Output Strategy

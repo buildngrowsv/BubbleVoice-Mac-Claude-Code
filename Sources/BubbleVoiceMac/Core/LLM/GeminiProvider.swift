@@ -44,7 +44,15 @@ public actor GeminiProvider: LLMProvider {
     // ========================================================================
     
     private let baseURL = "https://generativelanguage.googleapis.com/v1"
-    private let defaultModel = "gemini-1.5-flash"
+    
+    /// Default model to use.
+    ///
+    /// TECHNICAL: Gemini 2.5 Flash-Lite is latest, fastest, most cost-effective.
+    /// Released Jan 2026. Optimized for speed and efficiency.
+    ///
+    /// PRODUCT: Best for real-time voice AI - low latency, low cost.
+    private let defaultModel = "gemini-2.5-flash-lite"
+    
     private let timeout: TimeInterval = 30.0
     private let maxRetries = 3
     
