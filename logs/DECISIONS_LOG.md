@@ -150,4 +150,37 @@ Added new Phase 10.5 with 10 experiment categories:
 
 ---
 
+### Decision: AudioPlaybackService - Keep Integrated in AudioEngineManager
+**Date:** 2026-01-18 16:20  
+**Decided By:** Architecture analysis  
+**Context:** Phase 1.4 required decision on whether to create separate AudioPlaybackService or keep playback methods in AudioEngineManager
+
+**The Decision:**
+Keep audio playback functionality integrated within AudioEngineManager rather than creating a separate AudioPlaybackService.
+
+**Options Considered:**
+1. **Separate AudioPlaybackService** - New service wrapping AudioEngineManager's playerNode
+2. **Integrated in AudioEngineManager** - Keep play() and stopPlayback() methods where they are
+
+**Rationale:**
+- AudioEngineManager already has complete playback implementation:
+  - `play(data:format:completion:)` method
+  - `stopPlayback()` method for interruption (<100ms)
+  - Player node management and state tracking
+- Creating separate service would be a thin wrapper anti-pattern
+- Single Responsibility Principle: AudioEngineManager manages the entire audio graph (input + output)
+- No additional abstraction needed - playback is inherently part of audio engine management
+- Simpler architecture: one less service to coordinate
+- Better performance: no extra layer of indirection
+
+**Implications:**
+- Phase 1.4 marked complete without new file creation
+- AudioEngineManager remains the single source of truth for audio operations
+- Future TTS providers will integrate through AudioEngineManager.play()
+- Interruption handling stays in AudioEngineManager (simpler state management)
+
+**Spec Reference:** TECHNICAL_SPEC Section 4.1.1 - AudioEngineManager already includes playback methods
+
+---
+
 *Add new decisions above this line*
