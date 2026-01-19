@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BubbleVoice - Editable Speech Input Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            color: #fff;
+        }
+        
+        .container {
+            max-width: 900px;
+            width: 100%;
+        }
+        
+        .demo-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .demo-header h1 {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #ff8c42 0%, #ff6b35 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .demo-header p {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .conversation-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        .waveform-container {
+            margin-bottom: 24px;
+            text-align: center;
+        }
+        
+        .waveform {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            height: 60px;
+            margin: 0 auto;
+        }
+        
+        .waveform-bar {
+            width: 4px;
+            background: linear-gradient(180deg, #ff8c42 0%, #ff6b35 100%);
+            border-radius: 2px;
+            animation: wave 1s ease-in-out infinite;
+        }
+        
+        .waveform-bar:nth-child(1) { height: 20px; animation-delay: 0s; }
+        .waveform-bar:nth-child(2) { height: 35px; animation-delay: 0.1s; }
+        .waveform-bar:nth-child(3) { height: 50px; animation-delay: 0.2s; }
+        .waveform-bar:nth-child(4) { height: 40px; animation-delay: 0.3s; }
+        .waveform-bar:nth-child(5) { height: 55px; animation-delay: 0.4s; }
+        .waveform-bar:nth-child(6) { height: 30px; animation-delay: 0.5s; }
+        .waveform-bar:nth-child(7) { height: 45px; animation-delay: 0.6s; }
+        .waveform-bar:nth-child(8) { height: 38px; animation-delay: 0.7s; }
+        .waveform-bar:nth-child(9) { height: 52px; animation-delay: 0.8s; }
+        .waveform-bar:nth-child(10) { height: 28px; animation-delay: 0.9s; }
+        
+        @keyframes wave {
+            0%, 100% { transform: scaleY(1); opacity: 0.7; }
+            50% { transform: scaleY(1.5); opacity: 1; }
+        }
+        
+        .listening-indicator {
+            color: #ff6b35;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .listening-dot {
+            width: 8px;
+            height: 8px;
+            background: #ff6b35;
+            border-radius: 50%;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+        
+        .editable-input-container {
+            margin-bottom: 24px;
+        }
+        
+        .input-wrapper {
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 4px;
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .input-wrapper:focus-within {
+            border-color: #ff8c42;
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 0 4px rgba(255, 140, 66, 0.1);
+        }
+        
+        .mic-button {
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff8c42 0%, #ff6b35 100%);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .mic-button.listening {
+            background: linear-gradient(135deg, #ff4444 0%, #cc0000 100%);
+            animation: mic-pulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes mic-pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 68, 68, 0.7); }
+            50% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(255, 68, 68, 0); }
+        }
+        
+        .mic-button svg {
+            width: 18px;
+            height: 18px;
+            fill: white;
+        }
+        
+        .text-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            line-height: 1.5;
+            padding: 12px;
+            outline: none;
+            resize: none;
+            min-height: 40px;
+            max-height: 120px;
+            font-family: inherit;
+        }
+        
+        .text-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+        
+        .text-input.partial {
+            color: rgba(255, 255, 255, 0.6);
+            font-style: italic;
+        }
+        
+        .send-button {
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff8c42 0%, #ff6b35 100%);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: scale(0.8);
+        }
+        
+        .send-button.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .send-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(255, 140, 66, 0.4);
+        }
+        
+        .send-button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        
+        .send-button svg {
+            width: 18px;
+            height: 18px;
+            fill: white;
+        }
+        
+        .hint-text {
+            margin-top: 12px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.5);
+            text-align: center;
+        }
+        
+        .feature-list {
+            margin-top: 32px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+        }
+        
+        .feature-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .feature-item h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #ff8c42;
+        }
+        
+        .feature-item p {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.6;
+        }
+        
+        .cursor-blink {
+            animation: blink 1s step-end infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="demo-header">
+            <h1>✨ Editable Speech Input</h1>
+            <p>Speak naturally, see your words, edit in real-time</p>
+        </div>
+        
+        <div class="conversation-panel">
+            <!-- Waveform (shown when listening) -->
+            <div class="waveform-container" id="waveformContainer" style="display: none;">
+                <div class="waveform">
+                    <div class="waveform-bar"></div>
+                    <div class="waveform-bar"></div>
+                    <div class="waveform-bar"></div>
+                    <div class="waveform-bar"></div>
+                    <div class="waveform-bar"></div>
+                    <div class="waveform-bar"></div>
+                    <div class="waveform-bar"></div>
+                    <div class="waveform-bar"></div>
+                    <div class="waveform-bar"></div>
+                    <div class="waveform-bar"></div>
+                </div>
+                <div class="listening-indicator">
+                    <div class="listening-dot"></div>
+                    <span>Listening...</span>
+                </div>
+            </div>
+            
+            <!-- Editable Input -->
+            <div class="editable-input-container">
+                <div class="input-wrapper">
+                    <button class="mic-button" id="micButton" title="Start/Stop listening">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                            <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+                        </svg>
+                    </button>
+                    
+                    <textarea 
+                        class="text-input" 
+                        id="textInput"
+                        placeholder="Speak or type your message..."
+                        rows="1"
+                    ></textarea>
+                    
+                    <button class="send-button" id="sendButton" title="Send message">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="hint-text">
+                    <span id="hintText">Press Space or click mic to start • Edit text anytime • Enter to send</span>
+                </div>
+            </div>
+            
+            <!-- Feature Highlights -->
+            <div class="feature-list">
+                <div class="feature-item">
+                    <h3>🎤 Real-time Transcription</h3>
+                    <p>See your words appear as you speak with <100ms latency</p>
+                </div>
+                
+                <div class="feature-item">
+                    <h3>✏️ Edit While Speaking</h3>
+                    <p>Click anywhere to correct misheard words without stopping</p>
+                </div>
+                
+                <div class="feature-item">
+                    <h3>⚡ Instant Send</h3>
+                    <p>Press Enter or click send when ready - no waiting required</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const micButton = document.getElementById('micButton');
+        const textInput = document.getElementById('textInput');
+        const sendButton = document.getElementById('sendButton');
+        const waveformContainer = document.getElementById('waveformContainer');
+        const hintText = document.getElementById('hintText');
+        
+        let isListening = false;
+        let simulationInterval = null;
+        
+        // Sample phrases to simulate speech recognition
+        const samplePhrases = [
+            "I think we should prioritize the backend work first",
+            "Can you help me create a timeline for the project",
+            "What did we discuss about the marketing budget last week",
+            "Show me a comparison of the two approaches",
+            "I need to schedule a meeting with the team"
+        ];
+        
+        // Toggle listening
+        micButton.addEventListener('click', toggleListening);
+        
+        // Keyboard shortcut (Space)
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && e.target !== textInput && !isListening) {
+                e.preventDefault();
+                toggleListening();
+            }
+        });
+        
+        // Auto-resize textarea
+        textInput.addEventListener('input', () => {
+            textInput.style.height = 'auto';
+            textInput.style.height = textInput.scrollHeight + 'px';
+            updateSendButton();
+        });
+        
+        // Send on Enter (Shift+Enter for new line)
+        textInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+        
+        // Send button click
+        sendButton.addEventListener('click', sendMessage);
+        
+        function toggleListening() {
+            isListening = !isListening;
+            
+            if (isListening) {
+                startListening();
+            } else {
+                stopListening();
+            }
+        }
+        
+        function startListening() {
+            micButton.classList.add('listening');
+            waveformContainer.style.display = 'block';
+            textInput.classList.add('partial');
+            hintText.textContent = 'Listening... Click mic or press Space to stop';
+            
+            // Simulate speech recognition
+            const phrase = samplePhrases[Math.floor(Math.random() * samplePhrases.length)];
+            const words = phrase.split(' ');
+            let currentIndex = 0;
+            
+            simulationInterval = setInterval(() => {
+                if (currentIndex < words.length) {
+                    if (currentIndex === 0) {
+                        textInput.value = words[currentIndex];
+                    } else {
+                        textInput.value += ' ' + words[currentIndex];
+                    }
+                    currentIndex++;
+                    textInput.style.height = 'auto';
+                    textInput.style.height = textInput.scrollHeight + 'px';
+                    updateSendButton();
+                } else {
+                    stopListening();
+                }
+            }, 300);
+        }
+        
+        function stopListening() {
+            isListening = false;
+            micButton.classList.remove('listening');
+            waveformContainer.style.display = 'none';
+            textInput.classList.remove('partial');
+            hintText.textContent = 'Press Space or click mic to start • Edit text anytime • Enter to send';
+            
+            if (simulationInterval) {
+                clearInterval(simulationInterval);
+                simulationInterval = null;
+            }
+            
+            // Focus text input for editing
+            textInput.focus();
+        }
+        
+        function updateSendButton() {
+            const hasText = textInput.value.trim().length > 0;
+            if (hasText && !isListening) {
+                sendButton.classList.add('visible');
+                sendButton.disabled = false;
+            } else {
+                sendButton.classList.remove('visible');
+                sendButton.disabled = true;
+            }
+        }
+        
+        function sendMessage() {
+            if (textInput.value.trim().length === 0 || isListening) {
+                return;
+            }
+            
+            // Show sending animation
+            sendButton.style.transform = 'scale(0.8)';
+            setTimeout(() => {
+                sendButton.style.transform = 'scale(1)';
+            }, 150);
+            
+            // Simulate sending
+            console.log('Sending message:', textInput.value);
+            
+            // Clear input
+            setTimeout(() => {
+                textInput.value = '';
+                textInput.style.height = 'auto';
+                updateSendButton();
+                
+                // Show success hint
+                hintText.textContent = '✓ Message sent! Press Space to speak again';
+                setTimeout(() => {
+                    hintText.textContent = 'Press Space or click mic to start • Edit text anytime • Enter to send';
+                }, 2000);
+            }, 300);
+        }
+        
+        // Initial state
+        updateSendButton();
+    </script>
+</body>
+</html>

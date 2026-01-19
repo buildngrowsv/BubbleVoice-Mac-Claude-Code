@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BubbleVoice - Bubble Design Options</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 18px;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .design-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+            gap: 30px;
+        }
+
+        .design-option {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(40px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .design-title {
+            color: white;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .design-description {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .demo-area {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+            padding: 30px;
+            min-height: 300px;
+            position: relative;
+        }
+
+        /* Design 1: Floating Pills */
+        .bubbles-floating {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .bubble-pill {
+            padding: 10px 18px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            animation: fadeInUp 0.4s ease forwards;
+            opacity: 0;
+        }
+
+        .bubble-pill:nth-child(1) { animation-delay: 0.1s; }
+        .bubble-pill:nth-child(2) { animation-delay: 0.2s; }
+        .bubble-pill:nth-child(3) { animation-delay: 0.3s; }
+        .bubble-pill:nth-child(4) { animation-delay: 0.4s; }
+        .bubble-pill:nth-child(5) { animation-delay: 0.5s; }
+
+        .bubble-pill:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Design 2: Side Panel List */
+        .bubbles-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .bubble-list-item {
+            padding: 14px 18px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .bubble-list-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-left-color: rgba(100, 100, 255, 0.8);
+            transform: translateX(4px);
+        }
+
+        .bubble-icon {
+            width: 24px;
+            height: 24px;
+            background: rgba(100, 100, 255, 0.3);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        /* Design 3: Inline Suggestions */
+        .bubbles-inline {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message-with-bubbles {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message-text {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 14px 18px;
+            border-radius: 16px;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .inline-bubbles {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding-left: 12px;
+        }
+
+        .bubble-inline {
+            padding: 6px 14px;
+            background: rgba(100, 100, 255, 0.2);
+            border-radius: 14px;
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(100, 100, 255, 0.3);
+        }
+
+        .bubble-inline:hover {
+            background: rgba(100, 100, 255, 0.35);
+            transform: scale(1.05);
+        }
+
+        /* Design 4: Overlay Cards */
+        .bubbles-overlay {
+            position: relative;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bubble-card {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 20px;
+            max-width: 300px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            animation: scaleIn 0.3s ease;
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .bubble-card-title {
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .bubble-card-items {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .bubble-card-item {
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .bubble-card-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(4px);
+        }
+
+        /* Design 5: Minimalist Dots */
+        .bubbles-dots {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .bubble-dot {
+            width: 12px;
+            height: 12px;
+            background: rgba(100, 100, 255, 0.5);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .bubble-dot:hover {
+            transform: scale(1.5);
+            background: rgba(100, 100, 255, 0.8);
+        }
+
+        .bubble-dot-expanded {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(20px);
+            padding: 12px 18px;
+            border-radius: 12px;
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 13px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .bubble-dot:hover .bubble-dot-expanded {
+            opacity: 1;
+            bottom: 25px;
+        }
+
+        .pros-cons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .pros, .cons {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .pros h3 {
+            color: #4ade80;
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+
+        .cons h3 {
+            color: #f87171;
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+
+        .pros ul, .cons ul {
+            list-style: none;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .pros li::before {
+            content: "✓ ";
+            color: #4ade80;
+            font-weight: bold;
+        }
+
+        .cons li::before {
+            content: "✗ ";
+            color: #f87171;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Bubble Design Options</h1>
+        <p class="subtitle">Compare different approaches for displaying AI-generated afterthought bubbles</p>
+
+        <div class="design-grid">
+            <!-- Design 1 -->
+            <div class="design-option">
+                <div class="design-title">1. Floating Pills</div>
+                <div class="design-description">
+                    Bubbles appear as floating pills below the AI response. Clean, modern, and non-intrusive.
+                </div>
+                <div class="demo-area">
+                    <div class="bubbles-floating">
+                        <div class="bubble-pill">timeline?</div>
+                        <div class="bubble-pill">budget concerns?</div>
+                        <div class="bubble-pill">team size?</div>
+                        <div class="bubble-pill">marketing plan</div>
+                        <div class="bubble-pill">show checklist</div>
+                    </div>
+                </div>
+                <div class="pros-cons">
+                    <div class="pros">
+                        <h3>Pros</h3>
+                        <ul>
+                            <li>Clean and modern</li>
+                            <li>Easy to scan</li>
+                            <li>Feels lightweight</li>
+                        </ul>
+                    </div>
+                    <div class="cons">
+                        <h3>Cons</h3>
+                        <ul>
+                            <li>Can feel cluttered with many bubbles</li>
+                            <li>No context/grouping</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Design 2 -->
+            <div class="design-option">
+                <div class="design-title">2. Side Panel List</div>
+                <div class="design-description">
+                    Bubbles displayed as a vertical list in a dedicated panel. Organized and always visible.
+                </div>
+                <div class="demo-area">
+                    <div class="bubbles-list">
+                        <div class="bubble-list-item">
+                            <div class="bubble-icon">💭</div>
+                            <div>What about the timeline?</div>
+                        </div>
+                        <div class="bubble-list-item">
+                            <div class="bubble-icon">💰</div>
+                            <div>Budget concerns?</div>
+                        </div>
+                        <div class="bubble-list-item">
+                            <div class="bubble-icon">👥</div>
+                            <div>How big is the team?</div>
+                        </div>
+                        <div class="bubble-list-item">
+                            <div class="bubble-icon">📊</div>
+                            <div>Show me the marketing plan</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="pros-cons">
+                    <div class="pros">
+                        <h3>Pros</h3>
+                        <ul>
+                            <li>Always visible</li>
+                            <li>Can show more context</li>
+                            <li>Easy to organize</li>
+                        </ul>
+                    </div>
+                    <div class="cons">
+                        <h3>Cons</h3>
+                        <ul>
+                            <li>Takes up screen space</li>
+                            <li>Feels more formal</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Design 3 -->
+            <div class="design-option">
+                <div class="design-title">3. Inline Suggestions</div>
+                <div class="design-description">
+                    Bubbles appear directly below each AI message, like quick replies. Contextual and subtle.
+                </div>
+                <div class="demo-area">
+                    <div class="bubbles-inline">
+                        <div class="message-with-bubbles">
+                            <div class="message-text">
+                                I've created a timeline for your product launch. The key phases are pre-launch, launch week, and post-launch follow-up.
+                            </div>
+                            <div class="inline-bubbles">
+                                <div class="bubble-inline">show timeline</div>
+                                <div class="bubble-inline">what about budget?</div>
+                                <div class="bubble-inline">team roles?</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="pros-cons">
+                    <div class="pros">
+                        <h3>Pros</h3>
+                        <ul>
+                            <li>Contextual to message</li>
+                            <li>Feels natural</li>
+                            <li>Doesn't clutter main view</li>
+                        </ul>
+                    </div>
+                    <div class="cons">
+                        <h3>Cons</h3>
+                        <ul>
+                            <li>Can get lost in scroll</li>
+                            <li>Hard to see all at once</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Design 4 -->
+            <div class="design-option">
+                <div class="design-title">4. Overlay Cards</div>
+                <div class="design-description">
+                    Bubbles appear as a floating card overlay. Attention-grabbing and focused.
+                </div>
+                <div class="demo-area">
+                    <div class="bubbles-overlay">
+                        <div class="bubble-card">
+                            <div class="bubble-card-title">💡 Suggested next steps</div>
+                            <div class="bubble-card-items">
+                                <div class="bubble-card-item">View timeline artifact</div>
+                                <div class="bubble-card-item">Discuss budget allocation</div>
+                                <div class="bubble-card-item">Define team roles</div>
+                                <div class="bubble-card-item">Create marketing checklist</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="pros-cons">
+                    <div class="pros">
+                        <h3>Pros</h3>
+                        <ul>
+                            <li>Gets attention</li>
+                            <li>Can show more info</li>
+                            <li>Feels premium</li>
+                        </ul>
+                    </div>
+                    <div class="cons">
+                        <h3>Cons</h3>
+                        <ul>
+                            <li>Can be intrusive</li>
+                            <li>Blocks content</li>
+                            <li>Requires dismissal</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Design 5 -->
+            <div class="design-option">
+                <div class="design-title">5. Minimalist Dots</div>
+                <div class="design-description">
+                    Bubbles start as subtle dots that expand on hover. Ultra-minimal and discoverable.
+                </div>
+                <div class="demo-area">
+                    <div class="bubbles-dots">
+                        <div class="bubble-dot">
+                            <div class="bubble-dot-expanded">timeline?</div>
+                        </div>
+                        <div class="bubble-dot">
+                            <div class="bubble-dot-expanded">budget?</div>
+                        </div>
+                        <div class="bubble-dot">
+                            <div class="bubble-dot-expanded">team size?</div>
+                        </div>
+                        <div class="bubble-dot">
+                            <div class="bubble-dot-expanded">marketing?</div>
+                        </div>
+                        <div class="bubble-dot">
+                            <div class="bubble-dot-expanded">checklist</div>
+                        </div>
+                    </div>
+                    <p style="color: rgba(255,255,255,0.6); text-align: center; margin-top: 30px; font-size: 13px;">
+                        Hover over dots to reveal bubbles
+                    </p>
+                </div>
+                <div class="pros-cons">
+                    <div class="pros">
+                        <h3>Pros</h3>
+                        <ul>
+                            <li>Extremely minimal</li>
+                            <li>No clutter</li>
+                            <li>Discoverable</li>
+                        </ul>
+                    </div>
+                    <div class="cons">
+                        <h3>Cons</h3>
+                        <ul>
+                            <li>Not obvious</li>
+                            <li>Requires hover</li>
+                            <li>May be missed</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BubbleVoice - Bubbles + Editable Input Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            color: #fff;
+            overflow: hidden;
+        }
+        
+        .container {
+            position: relative;
+            width: 100%;
+            max-width: 1200px;
+            height: 800px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Voice Orb */
+        .orb-container {
+            position: relative;
+            z-index: 10;
+        }
+        
+        .orb {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            box-shadow: 
+                0 0 60px rgba(255, 107, 53, 0.4),
+                0 0 120px rgba(255, 107, 53, 0.2),
+                inset 0 0 40px rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .orb:hover {
+            transform: scale(1.05);
+            box-shadow: 
+                0 0 80px rgba(255, 107, 53, 0.6),
+                0 0 160px rgba(255, 107, 53, 0.3),
+                inset 0 0 50px rgba(255, 255, 255, 0.3);
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.02);
+            }
+        }
+        
+        /* Bubbles */
+        .bubble {
+            position: absolute;
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 100px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            animation: bubbleAppear 0.6s ease-out forwards;
+            opacity: 0;
+            transform: scale(0);
+        }
+        
+        .bubble:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(138, 43, 226, 0.5);
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 
+                0 12px 40px rgba(0, 0, 0, 0.3),
+                0 0 30px rgba(138, 43, 226, 0.3);
+        }
+        
+        @keyframes bubbleAppear {
+            0% {
+                opacity: 0;
+                transform: scale(0) translateY(20px);
+            }
+            60% {
+                transform: scale(1.15) translateY(0);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        
+        /* Bubble positioning around orb */
+        .bubble-1 {
+            top: 100px;
+            right: 100px;
+            animation-delay: 0s;
+        }
+        
+        .bubble-2 {
+            top: 120px;
+            left: 80px;
+            animation-delay: 0.15s;
+        }
+        
+        .bubble-3 {
+            bottom: 200px;
+            left: 120px;
+            animation-delay: 0.3s;
+        }
+        
+        .bubble-4 {
+            bottom: 180px;
+            right: 140px;
+            animation-delay: 0.45s;
+        }
+        
+        .bubble-5 {
+            top: 50%;
+            right: 50px;
+            transform: translateY(-50%) scale(0);
+            animation-delay: 0.6s;
+        }
+        
+        /* Editable Speech Input */
+        .speech-input-container {
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            z-index: 20;
+        }
+        
+        .speech-input {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .speech-input:focus-within {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(138, 43, 226, 0.5);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+        
+        .mic-button {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        }
+        
+        .mic-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.5);
+        }
+        
+        .mic-button.listening {
+            animation: micPulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes micPulse {
+            0%, 100% {
+                box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+            }
+            50% {
+                box-shadow: 0 6px 30px rgba(255, 107, 53, 0.6);
+            }
+        }
+        
+        .mic-icon {
+            width: 20px;
+            height: 20px;
+            fill: white;
+        }
+        
+        .text-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #fff;
+            font-size: 16px;
+            font-family: inherit;
+        }
+        
+        .text-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+        
+        .send-button {
+            padding: 8px 20px;
+            background: rgba(138, 43, 226, 0.2);
+            border: 1px solid rgba(138, 43, 226, 0.4);
+            border-radius: 16px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .send-button.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .send-button:hover {
+            background: rgba(138, 43, 226, 0.3);
+            border-color: rgba(138, 43, 226, 0.6);
+            transform: translateY(-1px);
+        }
+        
+        /* Waveform visualization */
+        .waveform {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            height: 40px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .waveform.active {
+            opacity: 1;
+        }
+        
+        .wave-bar {
+            width: 3px;
+            background: linear-gradient(to top, #FF6B35, #F7931E);
+            border-radius: 2px;
+            animation: wave 1s ease-in-out infinite;
+        }
+        
+        .wave-bar:nth-child(1) { animation-delay: 0s; }
+        .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.3s; }
+        .wave-bar:nth-child(5) { animation-delay: 0.4s; }
+        
+        @keyframes wave {
+            0%, 100% { height: 8px; }
+            50% { height: 32px; }
+        }
+        
+        /* Instructions */
+        .instructions {
+            position: absolute;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+        }
+        
+        .instructions h2 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #fff;
+        }
+        
+        .instructions p {
+            margin: 6px 0;
+        }
+        
+        .highlight {
+            color: #FF6B35;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="instructions">
+        <h2>BubbleVoice - Voice-First Interface</h2>
+        <p>Click the <span class="highlight">orb</span> or <span class="highlight">microphone</span> to start speaking</p>
+        <p>Click <span class="highlight">bubbles</span> for quick suggestions</p>
+        <p>Edit your speech in the <span class="highlight">text field</span> before sending</p>
+    </div>
+    
+    <div class="container">
+        <!-- Floating Bubbles -->
+        <div class="bubble bubble-1">Tell me more</div>
+        <div class="bubble bubble-2">Create a timeline</div>
+        <div class="bubble bubble-3">Show me a chart</div>
+        <div class="bubble bubble-4">What else?</div>
+        <div class="bubble bubble-5">Compare options</div>
+        
+        <!-- Voice Orb -->
+        <div class="orb-container">
+            <div class="orb" id="orb"></div>
+        </div>
+        
+        <!-- Editable Speech Input -->
+        <div class="speech-input-container">
+            <div class="speech-input">
+                <button class="mic-button" id="micButton">
+                    <svg class="mic-icon" viewBox="0 0 24 24">
+                        <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                        <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+                    </svg>
+                </button>
+                
+                <div class="waveform" id="waveform">
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                </div>
+                
+                <input 
+                    type="text" 
+                    class="text-input" 
+                    id="textInput"
+                    placeholder="Speak or type your message..."
+                    value=""
+                />
+                
+                <button class="send-button" id="sendButton">Send</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const orb = document.getElementById('orb');
+        const micButton = document.getElementById('micButton');
+        const textInput = document.getElementById('textInput');
+        const sendButton = document.getElementById('sendButton');
+        const waveform = document.getElementById('waveform');
+        const bubbles = document.querySelectorAll('.bubble');
+        
+        let isListening = false;
+        let simulatedText = "How can I organize my project tasks more effectively?";
+        let currentIndex = 0;
+        let typingInterval;
+        
+        // Toggle listening
+        function toggleListening() {
+            isListening = !isListening;
+            
+            if (isListening) {
+                micButton.classList.add('listening');
+                waveform.classList.add('active');
+                startSimulatedTranscription();
+            } else {
+                micButton.classList.remove('listening');
+                waveform.classList.remove('active');
+                stopSimulatedTranscription();
+            }
+        }
+        
+        // Simulate real-time transcription
+        function startSimulatedTranscription() {
+            currentIndex = 0;
+            textInput.value = "";
+            
+            typingInterval = setInterval(() => {
+                if (currentIndex < simulatedText.length) {
+                    textInput.value += simulatedText[currentIndex];
+                    currentIndex++;
+                    checkSendButton();
+                } else {
+                    stopSimulatedTranscription();
+                }
+            }, 80);
+        }
+        
+        function stopSimulatedTranscription() {
+            clearInterval(typingInterval);
+            micButton.classList.remove('listening');
+            waveform.classList.remove('active');
+            isListening = false;
+        }
+        
+        // Check if send button should be visible
+        function checkSendButton() {
+            if (textInput.value.trim().length > 0) {
+                sendButton.classList.add('visible');
+            } else {
+                sendButton.classList.remove('visible');
+            }
+        }
+        
+        // Send message
+        function sendMessage() {
+            if (textInput.value.trim().length > 0) {
+                console.log('Sending:', textInput.value);
+                textInput.value = "";
+                sendButton.classList.remove('visible');
+                
+                // Show success feedback
+                alert(`Message sent: "${textInput.value}"\n\nIn the real app, this would:\n- Send to AI for processing\n- Show "thinking" state\n- Display AI response\n- Show new suggestion bubbles`);
+            }
+        }
+        
+        // Event listeners
+        orb.addEventListener('click', toggleListening);
+        micButton.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleListening();
+        });
+        
+        textInput.addEventListener('input', checkSendButton);
+        textInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        sendButton.addEventListener('click', sendMessage);
+        
+        // Bubble interactions
+        bubbles.forEach(bubble => {
+            bubble.addEventListener('click', () => {
+                const text = bubble.textContent;
+                textInput.value = text;
+                checkSendButton();
+                
+                // Animate bubble disappearing
+                bubble.style.animation = 'bubbleDisappear 0.4s ease-out forwards';
+                setTimeout(() => {
+                    bubble.style.display = 'none';
+                }, 400);
+            });
+        });
+        
+        // Add disappear animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes bubbleDisappear {
+                0% {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+                100% {
+                    opacity: 0;
+                    transform: scale(0);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Auto-start demo after 2 seconds
+        setTimeout(() => {
+            toggleListening();
+        }, 2000);
+    </script>
+</body>
+</html>

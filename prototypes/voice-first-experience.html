@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BubbleVoice - Voice-First Experience</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+            background: #0a0a0f;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            color: white;
+        }
+
+        /* Ambient Background */
+        .ambient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 50%, rgba(102, 126, 234, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 50%, rgba(118, 75, 162, 0.15) 0%, transparent 50%);
+            animation: ambient-shift 20s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes ambient-shift {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.1); }
+        }
+
+        /* Main Container - Minimal, Centered */
+        .container {
+            position: relative;
+            width: 800px;
+            max-width: 90vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        /* Voice Orb - The Center of Attention */
+        .voice-orb {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(102, 126, 234, 0.4), rgba(118, 75, 162, 0.6));
+            box-shadow: 0 0 60px rgba(102, 126, 234, 0.4),
+                        0 0 120px rgba(118, 75, 162, 0.2),
+                        inset 0 0 60px rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .voice-orb:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 80px rgba(102, 126, 234, 0.6),
+                        0 0 150px rgba(118, 75, 162, 0.3);
+        }
+
+        .voice-orb.listening {
+            animation: pulse-listening 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-listening {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 60px rgba(102, 126, 234, 0.4),
+                            0 0 120px rgba(118, 75, 162, 0.2);
+            }
+            50% {
+                transform: scale(1.1);
+                box-shadow: 0 0 100px rgba(102, 126, 234, 0.7),
+                            0 0 180px rgba(118, 75, 162, 0.4);
+            }
+        }
+
+        .orb-icon {
+            font-size: 64px;
+            opacity: 0.9;
+        }
+
+        /* Live Transcription - Floating Above */
+        .transcription {
+            min-height: 80px;
+            max-width: 700px;
+            text-align: center;
+            font-size: 24px;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.95);
+            font-weight: 300;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .transcription.active {
+            opacity: 1;
+        }
+
+        .transcription.partial {
+            color: rgba(255, 255, 255, 0.6);
+            font-style: italic;
+        }
+
+        /* AI Response - Gentle Appearance */
+        .ai-response {
+            max-width: 700px;
+            text-align: center;
+            font-size: 20px;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.85);
+            font-weight: 300;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .ai-response.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Bubbles - Organic, Floating */
+        .bubbles-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .bubble {
+            position: absolute;
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            font-weight: 400;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            cursor: pointer;
+            pointer-events: all;
+            opacity: 0;
+            transform: scale(0.8) translateY(20px);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .bubble.visible {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        .bubble:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        /* Position bubbles organically around the orb */
+        .bubble:nth-child(1) {
+            top: 20%;
+            left: 10%;
+            animation-delay: 0.1s;
+        }
+
+        .bubble:nth-child(2) {
+            top: 15%;
+            right: 15%;
+            animation-delay: 0.3s;
+        }
+
+        .bubble:nth-child(3) {
+            bottom: 25%;
+            left: 5%;
+            animation-delay: 0.5s;
+        }
+
+        .bubble:nth-child(4) {
+            bottom: 30%;
+            right: 10%;
+            animation-delay: 0.7s;
+        }
+
+        .bubble:nth-child(5) {
+            top: 50%;
+            left: -5%;
+            animation-delay: 0.9s;
+        }
+
+        /* Artifact Hint - Subtle, Bottom */
+        .artifact-hint {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 14px 24px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(30px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+        }
+
+        .artifact-hint.visible {
+            opacity: 1;
+        }
+
+        .artifact-hint:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.95);
+            transform: translateX(-50%) translateY(-2px);
+        }
+
+        /* Instruction - Fade In/Out */
+        .instruction {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.5);
+            text-align: center;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .instruction.hidden {
+            opacity: 0;
+        }
+
+        /* Minimal Menu - Top Right */
+        .menu {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .menu-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 18px;
+        }
+
+        .menu-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: scale(1.1);
+        }
+
+        /* History Sidebar - Slide In */
+        .history-sidebar {
+            position: fixed;
+            top: 0;
+            left: -350px;
+            width: 350px;
+            height: 100vh;
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(40px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 30px 20px;
+            transition: left 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .history-sidebar.visible {
+            left: 0;
+        }
+
+        .history-item {
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .history-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .history-item-title {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .history-item-preview {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+            line-height: 1.4;
+        }
+
+        /* Artifact Modal - Full Screen Takeover */
+        .artifact-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 15, 0.98);
+            backdrop-filter: blur(40px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .artifact-modal.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .artifact-content {
+            max-width: 900px;
+            max-height: 80vh;
+            padding: 60px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow-y: auto;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 24px;
+            transition: all 0.2s ease;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-bg"></div>
+
+    <!-- Minimal Menu -->
+    <div class="menu">
+        <div class="menu-btn" onclick="toggleHistory()">📜</div>
+        <div class="menu-btn" onclick="alert('Settings')">⚙️</div>
+    </div>
+
+    <!-- Main Experience -->
+    <div class="container">
+        <div class="instruction" id="instruction">
+            Click the orb or press Cmd+Shift+Space to speak
+        </div>
+
+        <div class="transcription" id="transcription"></div>
+
+        <div class="voice-orb" id="voiceOrb" onclick="toggleListening()">
+            <div class="orb-icon">🎙️</div>
+        </div>
+
+        <div class="ai-response" id="aiResponse"></div>
+
+        <!-- Bubbles float around organically -->
+        <div class="bubbles-container" id="bubblesContainer"></div>
+    </div>
+
+    <!-- Artifact Hint -->
+    <div class="artifact-hint" id="artifactHint" onclick="showArtifact()">
+        📊 Timeline created - tap to view
+    </div>
+
+    <!-- History Sidebar -->
+    <div class="history-sidebar" id="historySidebar">
+        <h3 style="margin-bottom: 20px; font-size: 16px; font-weight: 600;">Recent Conversations</h3>
+        <div class="history-item">
+            <div class="history-item-title">Product Launch Planning</div>
+            <div class="history-item-preview">Let's think through the timeline and key milestones...</div>
+        </div>
+        <div class="history-item">
+            <div class="history-item-title">Marketing Strategy</div>
+            <div class="history-item-preview">I need to analyze the Q1 budget and ROI metrics...</div>
+        </div>
+        <div class="history-item">
+            <div class="history-item-title">Team Hiring</div>
+            <div class="history-item-preview">Should we go remote or in-office? Let's explore...</div>
+        </div>
+    </div>
+
+    <!-- Artifact Modal -->
+    <div class="artifact-modal" id="artifactModal">
+        <div class="close-btn" onclick="hideArtifact()">✕</div>
+        <div class="artifact-content">
+            <h2 style="font-size: 32px; margin-bottom: 30px; font-weight: 600;">Product Launch Timeline</h2>
+            <p style="font-size: 18px; line-height: 1.8; color: rgba(255,255,255,0.7);">
+                [Artifact content would render here beautifully]
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let isListening = false;
+        let bubbles = [
+            "timeline?",
+            "budget concerns?",
+            "team size?",
+            "marketing plan",
+            "show checklist"
+        ];
+
+        function toggleListening() {
+            const orb = document.getElementById('voiceOrb');
+            const transcription = document.getElementById('transcription');
+            const instruction = document.getElementById('instruction');
+            const aiResponse = document.getElementById('aiResponse');
+            const artifactHint = document.getElementById('artifactHint');
+            
+            isListening = !isListening;
+            
+            if (isListening) {
+                orb.classList.add('listening');
+                instruction.classList.add('hidden');
+                
+                // Simulate transcription
+                setTimeout(() => {
+                    transcription.textContent = "I need to think through the launch plan for our new product";
+                    transcription.classList.add('active');
+                }, 500);
+                
+                // Simulate AI response
+                setTimeout(() => {
+                    transcription.classList.remove('active');
+                    aiResponse.textContent = "I'd be happy to help you plan the launch. Let's start by breaking down the key phases and creating a timeline. What's your target launch date?";
+                    aiResponse.classList.add('active');
+                    
+                    // Show bubbles
+                    showBubbles();
+                    
+                    // Show artifact hint
+                    setTimeout(() => {
+                        artifactHint.classList.add('visible');
+                    }, 2000);
+                }, 3000);
+                
+                orb.classList.remove('listening');
+                isListening = false;
+            }
+        }
+
+        function showBubbles() {
+            const container = document.getElementById('bubblesContainer');
+            container.innerHTML = '';
+            
+            bubbles.forEach((text, index) => {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                bubble.textContent = text;
+                bubble.onclick = () => {
+                    alert(`You clicked: ${text}`);
+                };
+                container.appendChild(bubble);
+                
+                setTimeout(() => {
+                    bubble.classList.add('visible');
+                }, index * 200);
+            });
+        }
+
+        function toggleHistory() {
+            const sidebar = document.getElementById('historySidebar');
+            sidebar.classList.toggle('visible');
+        }
+
+        function showArtifact() {
+            document.getElementById('artifactModal').classList.add('visible');
+        }
+
+        function hideArtifact() {
+            document.getElementById('artifactModal').classList.remove('visible');
+        }
+
+        // Hide instruction after 3 seconds
+        setTimeout(() => {
+            document.getElementById('instruction').classList.add('hidden');
+        }, 3000);
+    </script>
+</body>
+</html>
