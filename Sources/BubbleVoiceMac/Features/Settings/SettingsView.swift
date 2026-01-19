@@ -86,6 +86,9 @@ struct SettingsView: View {
                 .tag(SettingsTab.general)
         }
         .frame(width: 550, height: 450)
+        // ACCESSIBILITY: settingsWindow identifier for UI automation testing
+        // Used to verify settings window opens via Cmd+, or menu
+        .accessibilityIdentifier(AccessibilityIdentifiers.settingsWindow)
     }
 }
 
@@ -121,15 +124,19 @@ struct VoiceSettingsView: View {
     var body: some View {
         Form {
             Section {
+                // ACCESSIBILITY: voicePicker for voice selection testing
                 Picker("Voice", selection: $selectedVoice) {
                     ForEach(availableVoices, id: \.self) { voice in
                         Text(voice).tag(voice)
                     }
                 }
+                .accessibilityIdentifier(AccessibilityIdentifiers.voicePicker)
                 
                 HStack {
                     Text("Speed")
+                    // ACCESSIBILITY: speakingRateSlider for speed adjustment testing
                     Slider(value: $speechRate, in: 0.5...2.0, step: 0.1)
+                        .accessibilityIdentifier(AccessibilityIdentifiers.speakingRateSlider)
                     Text(String(format: "%.1fx", speechRate))
                         .frame(width: 40)
                 }
@@ -141,9 +148,11 @@ struct VoiceSettingsView: View {
                         .frame(width: 40)
                 }
                 
+                // ACCESSIBILITY: testVoiceButton for voice preview testing
                 Button("Test Voice") {
                     testVoice()
                 }
+                .accessibilityIdentifier(AccessibilityIdentifiers.testVoiceButton)
             } header: {
                 Text("Text-to-Speech")
             } footer: {
@@ -208,11 +217,13 @@ struct ModelSettingsView: View {
     var body: some View {
         Form {
             Section {
+                // ACCESSIBILITY: llmProviderPicker for provider selection testing
                 Picker("Provider", selection: $selectedProvider) {
                     Text("OpenAI (GPT-5.2)").tag(LLMProviderType.openai)
                     Text("Anthropic (Claude 3 Haiku)").tag(LLMProviderType.anthropic)
                     Text("Google (Gemini 2.5 Flash-Lite)").tag(LLMProviderType.gemini)
                 }
+                .accessibilityIdentifier(AccessibilityIdentifiers.llmProviderPicker)
                 
                 Text(modelDescription)
                     .font(.caption)
@@ -224,7 +235,9 @@ struct ModelSettingsView: View {
             Section {
                 HStack {
                     Text("Temperature")
+                    // ACCESSIBILITY: temperatureSlider for temperature adjustment testing
                     Slider(value: $temperature, in: 0...1, step: 0.1)
+                        .accessibilityIdentifier(AccessibilityIdentifiers.temperatureSlider)
                     Text(String(format: "%.1f", temperature))
                         .frame(width: 30)
                 }
