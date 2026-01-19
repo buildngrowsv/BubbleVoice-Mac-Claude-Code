@@ -52,3 +52,9 @@ claude-orchestration/status/*.status
 .coverage
 *.profraw
 *.profdata
+
+# API Keys and Secrets
+TestAPIKeys.swift
+test-api-keys.swift
+test-keys-validation.sh
+**/TestAPIKeys.swift
