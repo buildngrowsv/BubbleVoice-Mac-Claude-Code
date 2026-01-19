@@ -316,7 +316,7 @@ final class AppState: ObservableObject {
 ///
 /// **Why enum**: Type-safe selection prevents invalid provider values.
 /// Codable conformance enables persistence.
-public enum LLMProviderType: String, CaseIterable, Codable {
+public enum LLMProviderType: String, CaseIterable, Codable, Sendable {
     /// **Technical**: Local on-device inference using MLX framework.
     /// Requires downloaded model and sufficient RAM (16GB+ recommended).
     ///

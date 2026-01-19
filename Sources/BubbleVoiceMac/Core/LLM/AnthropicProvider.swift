@@ -44,7 +44,16 @@ public actor AnthropicProvider: LLMProvider {
     // ========================================================================
     
     private let baseURL = "https://api.anthropic.com/v1"
-    private let defaultModel = "claude-3-5-sonnet-20241022"
+    
+    /// Default model to use.
+    ///
+    /// TECHNICAL: claude-3-haiku-20240307 is fastest and most available.
+    /// Some accounts may not have access to Sonnet models.
+    /// Can be overridden per request.
+    ///
+    /// PRODUCT: Haiku provides fast responses at low cost.
+    /// For higher quality, user can upgrade to Sonnet if available.
+    private let defaultModel = "claude-3-haiku-20240307"
     private let apiVersion = "2023-06-01"
     private let timeout: TimeInterval = 30.0
     private let maxRetries = 3

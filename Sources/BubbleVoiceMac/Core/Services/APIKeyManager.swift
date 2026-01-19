@@ -49,8 +49,11 @@ import Security
 extension LLMProviderType {
     
     /// Keychain service identifier.
+    ///
+    /// TECHNICAL: Must match the service names used when saving keys.
+    /// Format: com.bubblevoice.<provider>
     var keychainService: String {
-        return "com.bubblevoice.apikeys.\(rawValue)"
+        return "com.bubblevoice.\(rawValue)"
     }
     
     /// Latest recommended model for this provider.
