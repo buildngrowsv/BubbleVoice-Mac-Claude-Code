@@ -128,9 +128,13 @@ struct BubbleVoiceMacApp: App {
         // **Product Context**: Users configure API keys, voice preferences,
         // LLM provider selection, and memory settings here.
         //
-        // **Note**: SettingsView will be implemented in Phase 8
+        // **Implemented**: Phase 8 - Full settings with tabs for:
+        // - API Keys (Keychain storage)
+        // - Voice (TTS voice, speed)
+        // - Model (provider selection, parameters)
+        // - General (startup, hotkeys)
         Settings {
-            SettingsPlaceholderView()
+            SettingsView()
                 .environmentObject(appState)
         }
     }
@@ -146,37 +150,18 @@ struct BubbleVoiceMacApp: App {
 // executable target. These minimal views allow the app to build and run
 // during Phase 0 setup.
 
-/// **Technical**: Main content view placeholder for the application.
-/// Will be replaced with the full three-panel layout in Phase 8.
+/// **Technical**: Main content view for the application.
+/// Shows the conversation interface with message history, voice input,
+/// and bubbles panel.
 ///
-/// **Product Context**: This is where the main conversation UI, history
-/// panel, and artifact viewer will live.
+/// **Product Context**: This is where users have conversations with AI.
+/// The main window shows the conversation in a clean, beautiful interface.
 struct ContentView: View {
     @EnvironmentObject var appState: AppState
 
     var body: some View {
-        VStack(spacing: 20) {
-            // Header with app title
-            Text("BubbleVoice Mac")
-                .font(.largeTitle)
-                .fontWeight(.bold)
-
-            // Status indicator
-            Text("Status: \(appState.isReady ? "Ready" : "Initializing...")")
-                .foregroundStyle(.secondary)
-
-            // Placeholder message
-            Text("Voice interface coming in Phase 1")
-                .font(.caption)
-                .foregroundStyle(.tertiary)
-
-            Spacer()
-        }
-        .padding(40)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        // **Why background material**: Preview of Liquid Glass aesthetic
-        // Uses translucent material that adapts to light/dark mode
-        .background(.ultraThinMaterial)
+        ConversationView()
+            .environmentObject(appState)
     }
 }
 

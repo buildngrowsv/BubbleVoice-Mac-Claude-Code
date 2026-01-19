@@ -666,6 +666,29 @@ This project contains **novel UX patterns** that CANNOT be validated by AI alone
 - [ ] Create `UI/Components/GlassButton.swift`
 - [ ] Test: Consistent styling throughout
 
+### 8.9 Accessibility Identifiers for UI Automation
+> **Purpose:** Add accessibility identifiers to ALL interactive elements for XCUITest automation.
+> This enables Playwright-like automated UI testing for native macOS apps.
+
+- [ ] Add `.accessibilityIdentifier()` to ALL buttons in the app
+- [ ] Add identifiers to voice activation button: `"voiceActivationButton"`
+- [ ] Add identifiers to conversation panel: `"conversationPanel"`, `"transcriptView"`
+- [ ] Add identifiers to history panel: `"historyPanel"`, `"historySearchField"`
+- [ ] Add identifiers to artifact viewer: `"artifactViewer"`, `"artifactTabBar"`
+- [ ] Add identifiers to settings: `"settingsWindow"`, `"llmProviderPicker"`
+- [ ] Add identifiers to bubbles: `"bubbleContainer"`, `"bubble_0"`, `"bubble_1"`, etc.
+- [ ] Add identifiers to waveform: `"waveformView"`, `"audioLevelIndicator"`
+- [ ] Add identifiers to state indicators: `"listeningIndicator"`, `"processingIndicator"`
+- [ ] Add identifiers to text fields: `"userInputField"`, `"responseTextView"`
+- [ ] Create `UI/Design/AccessibilityIdentifiers.swift` with all identifier constants
+- [ ] Document identifier naming convention in code comments
+
+**Why Accessibility Identifiers:**
+- Enables XCUITest to find and interact with UI elements (like Playwright selectors)
+- Supports macOS-UI-Automation-MCP for Claude Code testing
+- Also improves VoiceOver accessibility as a bonus
+- Critical for automated screenshot capture and visual regression testing
+
 **Phase 8 Verification:**
 - [ ] Three-panel layout works
 - [ ] History lists and selects conversations
@@ -674,6 +697,8 @@ This project contains **novel UX patterns** that CANNOT be validated by AI alone
 - [ ] Settings save correctly
 - [ ] Floating mode works
 - [ ] Design looks polished (Liquid Glass)
+- [ ] All interactive elements have accessibility identifiers
+- [ ] AccessibilityIdentifiers.swift contains all constants
 
 ### 🔴 HUMAN CHECKPOINT: Visual Design & UI (BLOCKING)
 
@@ -820,7 +845,106 @@ This project contains **novel UX patterns** that CANNOT be validated by AI alone
 - [ ] Polish all interactions
 - [ ] Test: Feels premium and responsive
 
-### 10.5 Code Review & Cleanup
+### 10.5 UI Automation Testing Infrastructure (Playwright-like)
+> **Purpose:** Create automated UI testing capability similar to Playwright for web apps.
+> Enables screenshot capture, visual regression, and E2E interaction testing.
+> **Reference:** See `UI_TESTING_INFRASTRUCTURE.md` for detailed implementation guide.
+
+#### UI-A: XCUITest Target Setup
+- [ ] Create `Tests/BubbleVoiceMacUITests/` directory
+- [ ] Create `BubbleVoiceMacUITests.swift` main test file
+- [ ] Configure XCUITest target in Package.swift or Xcode project
+- [ ] Verify UI test target builds: `xcodebuild build-for-testing -scheme BubbleVoiceMac`
+- [ ] Create test utilities: `UITestHelpers.swift` for common operations
+
+#### UI-B: Screenshot Capture System
+- [ ] Implement `takeScreenshot(named:)` helper function
+- [ ] Create `test-screenshots/` directory for output
+- [ ] Add screenshot capture at key UI states:
+  - App launch / main window
+  - Voice activation (listening state)
+  - Processing state (thinking indicator)
+  - Response display
+  - Bubble appearance
+  - Settings panel open
+  - History panel expanded
+  - Artifact viewer with content
+- [ ] Configure screenshot attachment to test results
+- [ ] Create shell script: `test-scripts/capture-screenshots.sh`
+
+#### UI-C: Animation & Transition Tests
+- [ ] Test: Voice button state transitions (idle → listening → processing → responding)
+- [ ] Test: Waveform animation during speech (verify it animates, capture frames)
+- [ ] Test: Bubble appearance animation (verify bubbles animate in)
+- [ ] Test: Panel collapse/expand animations
+- [ ] Test: Loading state transitions
+- [ ] Test: Error state display and recovery
+- [ ] Measure: Animation frame rate (target 60fps, flag if drops below 30fps)
+- [ ] Capture: Video recording of key animation sequences (Xcode 15+)
+
+#### UI-D: E2E Interaction Flow Tests
+- [ ] Test: App launch → window appears → ready state
+- [ ] Test: Click voice button → listening state activates
+- [ ] Test: Cmd+Shift+Space → floating window appears
+- [ ] Test: Settings menu → settings panel opens → changes save
+- [ ] Test: History panel → select conversation → loads correctly
+- [ ] Test: Artifact tab switching → correct artifact displays
+- [ ] Test: Bubble tap → bubble action executes
+- [ ] Test: Window resize → layout adapts correctly
+
+#### UI-E: Visual Regression Baseline
+- [ ] Capture baseline screenshots for all major UI states
+- [ ] Store baselines in `test-screenshots/baselines/`
+- [ ] Create comparison script: `test-scripts/compare-screenshots.sh`
+- [ ] Document acceptable visual differences (e.g., timestamps, dynamic content)
+- [ ] Set up diff image generation for failed comparisons
+
+#### UI-F: Claude Code Integration (macOS-UI-Automation-MCP)
+- [ ] Install macOS-UI-Automation-MCP: `pip install macos-ui-automation-mcp`
+- [ ] Configure MCP in Claude Code settings (`.claude.json` or `~/.claude.json`)
+- [ ] Grant Accessibility permissions to Terminal/IDE
+- [ ] Grant Screen Recording permissions to Terminal/IDE
+- [ ] Test: Claude can list BubbleVoice windows
+- [ ] Test: Claude can click UI elements by accessibility identifier
+- [ ] Test: Claude can take screenshots via MCP
+- [ ] Create prompt templates for common UI test scenarios
+- [ ] Document MCP usage in `UI_TESTING_INFRASTRUCTURE.md`
+
+#### UI-G: CI/CD Integration
+- [ ] Create GitHub Actions workflow: `.github/workflows/ui-tests.yml`
+- [ ] Configure xcodebuild test command for CI
+- [ ] Set up test result artifact upload (screenshots, videos)
+- [ ] Configure failure notifications
+- [ ] Add badge to README for UI test status
+
+**Section 10.5 Verification:**
+- [ ] XCUITest target builds and runs
+- [ ] Screenshots captured at all key UI states
+- [ ] Animation tests verify smooth transitions
+- [ ] E2E tests cover main user flows
+- [ ] Visual regression baselines established
+- [ ] macOS-UI-Automation-MCP works with Claude Code
+- [ ] CI pipeline runs UI tests automatically
+
+**Test Commands Quick Reference:**
+```bash
+# Run all UI tests
+xcodebuild test -scheme BubbleVoiceMac -destination 'platform=macOS' \
+    -only-testing:BubbleVoiceMacUITests 2>&1 | tail -100
+
+# Run specific test
+xcodebuild test -scheme BubbleVoiceMac -destination 'platform=macOS' \
+    -only-testing:BubbleVoiceMacUITests/testAnimationFrameRate
+
+# Capture screenshots only (no assertions)
+xcodebuild test -scheme BubbleVoiceMac -destination 'platform=macOS' \
+    -only-testing:BubbleVoiceMacUITests/ScreenshotTests
+
+# Quick window screenshot
+screencapture -l $(osascript -e 'tell app "System Events" to get id of window 1 of process "BubbleVoiceMac"') screenshot.png
+```
+
+### 10.6 Code Review & Cleanup
 - [ ] Remove dead code
 - [ ] Ensure consistent code style
 - [ ] Add missing comments
